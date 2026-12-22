@@ -5,29 +5,29 @@
   "roles": {
     "server": {
       "file": "server.json",
-      "sha256": "c3d5d8941fc0a28b9139c33baa7d82ddb847c20fbcf96ab8cff12e2b018080f5",
+      "sha256": "1cddffc5c18ae26adf50da7990423ac6ed7c99e832a4fd41d230b76f2943489e",
       "archives": 197,
-      "archive_bytes": 84432664
+      "archive_bytes": 85690932
     },
     "terminal": {
       "file": "terminal.json",
-      "sha256": "d478c39dcb1a937a4aad24d03a090567a306bd8750f3335ab616eefb4129e363",
+      "sha256": "724b31c53ae048854f71f148ac69301b7549d0eead4308f4a874a0cdd270c46f",
       "archives": 727,
-      "archive_bytes": 530719960
+      "archive_bytes": 532247352
     },
     "combined": {
       "file": "combined.json",
-      "sha256": "e3d0cd765bc053db78c846e67acd7d2ac146de28854570740932226c3a211d97",
+      "sha256": "367bdc5424056e862365a26820877dea0c76e23341e90681178566c8cacdf7ab",
       "archives": 742,
-      "archive_bytes": 543707016
+      "archive_bytes": 545238088
     }
   },
   "base": {
     "intent_file": "base-intent.json",
     "intent_sha256": "f7a3978a869197ad556e0448c812f0267b9ccdb33699136a6a73b7b4156be7d1",
     "lock_file": "base.json",
-    "lock_sha256": "fbe7b2199683db1d6fa88e31a71c031562f70b6b56952275b966186bc4b44f3d",
-    "archives": 261,
-    "archive_bytes": 198193800
+    "lock_sha256": "824f3bfafb565b3de6daed15fccc768b7abf257dbb7c23cd6cbede588ce9f47a",
+    "archives": 262,
+    "archive_bytes": 202415198
   }
 }
