@@ -95,8 +95,22 @@ exec /usr/sbin/runuser -u zmalaserver -- /bin/sh -c '
     done
     exit 1'
 ''', 0o755)
+    stop = '/usr/local/libexec/zmala-stop-server'
+    put(root, stop[1:], f'''#!/bin/sh
+set -eu
+test "$#" -eq 1
+case "$1" in
+    deactivate|reset) ;;
+    *) exit 2 ;;
+esac
+rm -f {marker}
+systemctl stop zmalacall-server.service
+if test "$1" = reset; then
+    /usr/sbin/runuser -u zmalaserver -- /bin/rm -f /var/lib/zmalacall-server/admin-password.json
+fi
+''', 0o755)
     put(root, 'etc/sudoers.d/zmala-activate-server',
-        f'zmalaterminal ALL=(root) NOPASSWD: {helper} ""\n', 0o440)
+        f'zmalaterminal ALL=(root) NOPASSWD: {helper} "", {stop} deactivate, {stop} reset\n', 0o440)
 
 
 def accounts(records, role):
