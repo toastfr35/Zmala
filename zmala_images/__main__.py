@@ -28,6 +28,7 @@ def main():
     applications.add_argument('role', choices=ROLES)
     applications.add_argument('--output', required=True, type=Path)
     applications.add_argument('--components-lock', required=True, type=Path)
+    applications.add_argument('--recording-uuid', help='Use only this FAT recording volume (XXXX-XXXX)')
     applications.add_argument('--packages', required=True, type=Path)
     app_root = sub.add_parser('provision-applications', help='Build and check applications in an isolated offline root')
     app_root.add_argument('role', choices=ROLES)
@@ -116,7 +117,7 @@ def main():
                       +str(locks['roles'][role]['archives'])+' locked dependency archives')
             print('Source pins, profiles and intent locks valid; no image is qualified.')
         elif args.command == 'application-inputs':
-            print(json.dumps(application_inputs.emit(args.role, args.output, args.components_lock, args.packages), indent=2))
+            print(json.dumps(application_inputs.emit(args.role, args.output, args.components_lock, args.packages, args.recording_uuid), indent=2))
         elif args.command == 'assemble-image':
             print(json.dumps(image_assembly.build(args.role, args.source, args.expected_root_sha256,
                              args.initramfs, args.initramfs_manifest_sha256, args.loader,

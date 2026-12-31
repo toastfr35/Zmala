@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from zmala_system import host_layout, host_storage
-from . import application_inputs, application_host
+from . import application_inputs, application_host, television
 
 TERMINAL = 'opt/zmalacall/releases/image'
 SERVER = 'opt/zmalacall-server/releases/image'
@@ -197,7 +197,8 @@ def provision(root, records, role):
             put(root, 'usr/lib/systemd/system/'+unit, body)
             units.append(unit)
         put(root, 'etc/zmalacall/terminal.conf',
-            'ZMALA_USER=zmalaterminal\nZMALA_WIFI_MODE=connect\nZMALA_DISPLAY_MODE=1280x720\n'
+            'ZMALA_USER=zmalaterminal\nZMALA_WIFI_MODE=connect\n'
+            + television.install(root, records, put)
             + 'ZMALA_ARGON_ONE_FAN='+str(int(argon_one))+'\n')
         if argon_one:
             put(root, 'etc/modules-load.d/zmala-i2c.conf', 'i2c-dev\n')

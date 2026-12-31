@@ -17,7 +17,7 @@ import urllib.parse
 import urllib.request
 
 from zmala_system.host_layout import ROLES
-from . import application_host, package_lock, project, root_build
+from . import application_host, package_lock, project, root_build, television
 
 MAX_FILE = 32*1024**2
 MAX_TOTAL = 256*1024**2
@@ -61,7 +61,8 @@ def read_tar(path, prefix=None):
             seen.add(name)
             if member.isdir():
                 continue
-            if not member.isfile() or not 0 <= member.size <= MAX_FILE:
+            limit = television.WHEEL_SIZE if name == 'tv-runtime/'+television.WHEEL else MAX_FILE
+            if not member.isfile() or not 0 <= member.size <= limit:
                 raise ValueError('Application inputs must contain bounded regular files only')
             if prefix:
                 if not name.startswith(prefix+'/'):
@@ -228,7 +229,7 @@ def turn_sources(script, cache, opener=urllib.request.urlopen):
     return result
 
 
-def emit(role, output, lock_file, packages):
+def emit(role, output, lock_file, packages, recording_uuid=None):
     """Retain locked package contents and all transitive build inputs."""
     records, components = component_packages(role, lock_file, packages)
     source_commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=project.ROOT, text=True).strip()
@@ -257,6 +258,7 @@ def emit(role, output, lock_file, packages):
             if name in records and records[name] != contents:
                 raise ValueError('Conflicting retained TURN input')
             records[name] = contents
+    television.retain(records, recording_uuid)
     cache = output/'npm-archives'
     cache.mkdir()
     retained = []
