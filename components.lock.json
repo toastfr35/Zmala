@@ -2,14 +2,14 @@
   "schema": 1,
   "components": {
     "server": {
-      "version": "0.4.0",
-      "commit": "4cacd090d1828e2caca57ec7b9233f1b83f6c97e",
-      "sha256": "c1c0a88a232dbaf5c9c690996c0ea2d85518706a495aa2a87d784c6ef388b6b6"
+      "version": "0.4.24",
+      "commit": "9e58c0aab96102e3529daefe5ecc857da172dbfe",
+      "sha256": "a97d22e33d326e326f30b727ef4e492bb9cfe3661cff63c647c4f159bcb0b605"
     },
     "terminal": {
-      "version": "0.4.0",
-      "commit": "f501bdd23f7141886e264a27d867033ef40d97fe",
-      "sha256": "70e2ad07f0bae4bfdf981c4b084a5d55a13d7392d1bf3ca25b4d2267fea77605"
+      "version": "0.4.59",
+      "commit": "01a7b6ec28e7b62d703212cae2166002cdafe448",
+      "sha256": "ee1d1fb9238eb2d9a43a56eb9eba1d71cc35d73cde836daa7e023d4cb4b7ff61"
     }
   }
 }

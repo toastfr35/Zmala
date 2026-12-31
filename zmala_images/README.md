@@ -788,9 +788,16 @@ on shutdown unless an update maintenance fence is active. Always on is the
 Terminal's default setting. The standalone Server image does not install the
 Terminal USB helper or service policy.
 
-Download the versions in [the reviewed component lock](../components.lock.json)
-from [Server releases](https://github.com/toastfr35/ZmalaServer/releases)
-and [Terminal releases](https://github.com/toastfr35/ZmalaTerminal/releases).
+Build the two packages from clean Linux checkouts of the exact commits in
+[the reviewed component lock](../components.lock.json). Run each command in its
+component checkout with the same absolute scratch directory. The lock identifies
+development builds and does not require publishing a release.
+
+```sh
+python3 build_tools/linux/package-server.py --output "$ZMALA_TMP/component-packages/ZmalaServer-0.4.24-linux-arm64.tar.gz"
+python3 build_tools/linux/package-terminal.py --output "$ZMALA_TMP/component-packages/ZmalaTerminal-0.4.59-linux-arm64.tar.gz"
+```
+
 For another development input set, copy [the lock template](../components.lock.example.json)
 and record each package's exact version, release commit and archive SHA-256.
 Then retain the packages and their build dependencies:
@@ -799,6 +806,20 @@ Then retain the packages and their build dependencies:
 python3 -m zmala_images application-inputs combined --components-lock components.lock.json \
   --packages "$ZMALA_TMP/component-packages" --output "$ZMALA_TMP/application-inputs"
 ```
+
+For a dedicated FAT32 recording drive, create `Zmala/Recordings` on it first.
+Append `--recording-uuid XXXX-XXXX` to the terminal or combined intake command
+using the uppercase filesystem UUID from `lsblk -f`. This selects USB-only
+recording. The terminal reports a missing or full drive and skips the recording.
+Without that option recordings use internal storage. No drive is formatted.
+
+TV-capable terminal packages retain the SHA-256 pinned Si2168 D60 firmware and
+PyAV 16.1.0 CPython 3.13 ARM64 wheel during online intake. Offline provisioning
+checks them again, checks the matching kernel for the soloHD modules, loads the
+native TV and carousel libraries, tests decoder availability and verifies artwork.
+The kiosk requests 1080p50 with its existing display fallback. Server-only images
+need no DVB hardware or decoder. Their smoke test checks UK and French logos
+through the same catalogue used by device sync.
 
 Choose `server` or `terminal` to use a single component. Intake checks the
 archive digest and embedded component identity against the lock. It retains the

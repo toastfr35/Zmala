@@ -7,8 +7,8 @@ import subprocess
 import sys
 
 from zmala_system import host_storage
-from . import application_inputs, application_provision as provision, application_ssh_check, package_lock
-from .initramfs_worker import command, unpack_root
+from . import application_inputs, application_provision as provision, application_ssh_check, package_lock, television
+from .initramfs_worker import command, firmware_kernel_version, unpack_root
 
 
 def unmount(root):
@@ -110,6 +110,12 @@ root = pathlib.Path('/opt/zmalacall/current')
 sys.path.insert(0, str(root))
 for path in (root/'zmala_terminal').rglob('*.py'):
     compile(path.read_bytes(), str(path), 'exec')
+if (root/'zmala_terminal/linux/tv_media.py').exists():
+    from PIL import Image
+    from zmala_terminal.common.ui.television import ART, MENU
+    for asset in (*MENU, 'linen', 'vhs'):
+        with Image.open(ART/(asset+'.png')) as artwork:
+            artwork.verify()
 from zmala_terminal.common.engine import Engine
 engine = Engine({}, lambda *args: None, lambda *args: None, profile='image-build-probe', defer_media=True)
 try:
@@ -178,9 +184,14 @@ def worker(request_path):
             command(['chroot', root, '/bin/sh', prefix+'/build_tools/linux/build-media.sh'], timeout=900)
             command(['chroot', root, '/usr/bin/env', 'ZMALA_OFFLINE_BUILD=1', 'PYTHONDONTWRITEBYTECODE=1',
                      '/usr/bin/python3', prefix+'/build_tools/linux/build-turn.py'], timeout=900)
-            for name in ('zmala_terminal/linux/media/video/libzmala_video.so',
+            libraries = ['zmala_terminal/linux/media/video/libzmala_video.so',
                          'zmala_terminal/linux/media/audio/libzmala_speech_audio.so',
-                         'zmala_terminal/linux/turn-runtime/turn-fix.so'):
+                         'zmala_terminal/linux/turn-runtime/turn-fix.so']
+            if television.MEDIA in records:
+                television.check_modules(root/'usr/lib/modules'/firmware_kernel_version(root))
+                libraries += ['zmala_terminal/linux/media/video/libzmala_tv.so',
+                              'zmala_terminal/linux/media/video/libzmala_cards.so']
+            for name in libraries:
                 path = root/provision.TERMINAL/name
                 body = path.read_bytes()[:20]
                 if body[:5] != b'\x7fELF\x02' or body[18:20] != b'\xb7\x00':
@@ -189,6 +200,9 @@ def worker(request_path):
             # Loading libraries and Python UI dependencies does not instantiate
             # media devices or a display; this namespace contains no such devices.
             script = 'import ctypes, tkinter, PIL.Image, gi, cv2, websocket, cryptography\n'
+            if television.MEDIA in records:
+                script += "import av, numpy\nassert av.__version__ == '16.1.0'\n"
+                script += "for codec in ('h264','mpeg2video','aac','mp2'): av.Codec(codec,'r')\n"
             script += '\n'.join('ctypes.CDLL('+repr(prefix+'/'+name)+')' for name in native)
             command(['chroot', root, '/usr/bin/python3', '-IB', '-c', script], timeout=120)
             terminal_smoke(root)
@@ -197,10 +211,17 @@ def worker(request_path):
             command(['chroot', root, '/usr/bin/node', prefix+'/build_tools/build-admin.cjs'])
             script = 'process.chdir('+json.dumps(prefix+'/zmala_server')+');'
             script += 'require(process.cwd()+"/main.js");'
+            if 'zmala_server/television.js' in records:
+                script += """
+const {channelLogos} = require(process.cwd()+'/tv-logos.js');
+const images = channelLogos([{id:1,name:'BBC ONE NE&C'}, {id:2,name:'France 3 Bretagne'}], [1,2]);
+for (const id of [1,2]) require('node:assert')(images[id].startsWith('iVBOR'));
+"""
             command(['chroot', root, '/usr/bin/node', '-e', script], timeout=120)
             server_smoke(root, role)
+        extra_units = ['mnt-zmalausb.mount'] if television.USB in records else []
         command(['chroot', root, '/usr/bin/systemd-analyze', '--man=no', 'verify',
-                 *result['units'], 'NetworkManager.service'], timeout=120)
+                 *result['units'], *extra_units, 'NetworkManager.service'], timeout=120)
         result.update(schema=1, application_installed=True, native_libraries=native,
                       target_application_imports_checked=True, target_unit_graph_checked=True,
                       source_commit=manifest['source_commit'],
