@@ -70,8 +70,10 @@ def install_mount(root, uuid, put):
     host_storage.safe(root, 'mnt/zmalausb').mkdir(mode=0o755, parents=True, exist_ok=True)
     device = 'dev-disk-by\\x2duuid-'+uuid.replace('-', '\\x2d')+'.device'
     unit = 'mnt-zmalausb.mount'
+    put(root, 'etc/sudoers.d/zmalacall-recording-mount',
+        'zmalaterminal ALL=(root) NOPASSWD: /usr/bin/systemctl start mnt-zmalausb.mount\n', 0o440)
     put(root, 'etc/systemd/system/'+unit,
-        f'[Unit]\nDescription=Zmala recording drive\nBindsTo={device}\nAfter={device}\n'
+        f'[Unit]\nDescription=Zmala recording drive\nJobTimeoutSec=4s\nBindsTo={device}\nAfter={device}\n'
         f'[Mount]\nWhat=/dev/disk/by-uuid/{uuid}\nWhere=/mnt/zmalausb\nType=vfat\n'
         'Options=rw,nosuid,nodev,noexec,uid=1000,gid=1000,fmask=0177,dmask=0077,flush\n')
     put(root, 'etc/udev/rules.d/99-zmala-recordings.rules',
