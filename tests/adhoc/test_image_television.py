@@ -40,6 +40,7 @@ class TelevisionImageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             television.install_mount(root, '1234-ABCD', application_provision.put)
+            self.assertTrue((root/'mnt/zmalausb').is_dir())
             unit = (root/'etc/systemd/system/mnt-zmalausb.mount').read_text()
             self.assertIn('/dev/disk/by-uuid/1234-ABCD', unit)
             self.assertIn('nosuid,nodev,noexec', unit)

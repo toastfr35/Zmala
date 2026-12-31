@@ -5,6 +5,8 @@ import re
 from urllib.request import urlopen
 from zipfile import ZipFile
 
+from zmala_system import host_storage
+
 MEDIA = 'zmala_terminal/linux/tv_media.py'
 FIRMWARE = 'dvb-demod-si2168-d60-01.fw'
 WHEEL = 'av-16.1.0-cp313-cp313-manylinux_2_28_aarch64.whl'
@@ -64,6 +66,8 @@ def install(root, records, put):
 
 
 def install_mount(root, uuid, put):
+    # The deployed root is read-only when the drive is inserted.
+    host_storage.safe(root, 'mnt/zmalausb').mkdir(mode=0o755, parents=True, exist_ok=True)
     device = 'dev-disk-by\\x2duuid-'+uuid.replace('-', '\\x2d')+'.device'
     unit = 'mnt-zmalausb.mount'
     put(root, 'etc/systemd/system/'+unit,
