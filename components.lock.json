@@ -7,9 +7,9 @@
       "sha256": "a97d22e33d326e326f30b727ef4e492bb9cfe3661cff63c647c4f159bcb0b605"
     },
     "terminal": {
-      "version": "0.4.59",
-      "commit": "01a7b6ec28e7b62d703212cae2166002cdafe448",
-      "sha256": "ee1d1fb9238eb2d9a43a56eb9eba1d71cc35d73cde836daa7e023d4cb4b7ff61"
+      "version": "0.4.79",
+      "commit": "ac822f563a81d05f52173338fcc343ab5d8b42aa",
+      "sha256": "cf7413979d296ef101b01568b0ad1872610f4dc9433c62014458ba17d82a8d16"
     }
   }
 }

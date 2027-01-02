@@ -108,6 +108,10 @@ def terminal_smoke(root):
     script = '''import pathlib, sys, time
 root = pathlib.Path('/opt/zmalacall/current')
 sys.path.insert(0, str(root))
+if (root/'zmala_terminal/astrid/session.py').exists():
+    from zmala_terminal.astrid.session import LiveConversation
+    from zmala_terminal.astrid.linux_audio import NuroumAudio
+    NuroumAudio(None)
 for path in (root/'zmala_terminal').rglob('*.py'):
     compile(path.read_bytes(), str(path), 'exec')
 if (root/'zmala_terminal/linux/tv_media.py').exists():
@@ -127,7 +131,8 @@ print('ARM64 terminal service UID native core startup, iteration and shutdown pa
 '''
     try:
         command(['chroot', root, '/usr/bin/setpriv', '--reuid=1000', '--regid=1000', '--clear-groups',
-                 '/usr/bin/env', 'PYTHONDONTWRITEBYTECODE=1', '/usr/bin/python3', '-IB', '-c', script], timeout=90)
+                 '/usr/bin/env', 'PYTHONDONTWRITEBYTECODE=1', 'OPENBLAS_NUM_THREADS=1',
+                 '/usr/bin/python3', '-IB', '-c', script], timeout=120)
     finally:
         command(['umount', data], timeout=30)
     if any(data.iterdir()):

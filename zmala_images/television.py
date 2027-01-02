@@ -53,16 +53,20 @@ def install(root, records, put):
     firmware, wheel = (checked(name, records.get('tv-runtime/'+name, (b'',))[0])
                        for name in (FIRMWARE, WHEEL))
     put(root, 'usr/lib/firmware/'+FIRMWARE, firmware)
-    # The exact pinned wheel is a pure archive. Preserve av.libs relative RPATHs.
-    with ZipFile(io.BytesIO(wheel)) as archive:
-        for item in archive.infolist():
-            if not item.is_dir():
-                put(root, 'usr/local/lib/python3.13/dist-packages/'+item.filename, archive.read(item))
+    install_wheel(root, wheel, put)
     settings = 'ZMALA_DISPLAY_MODE=1080p50\nZMALA_GPU_CAROUSEL=1\nZMALA_TV_DEBLOCK=1\n'
     if USB in records:
         install_mount(root, recording_uuid(records[USB][0].decode()), put)
         settings += 'ZMALA_TV_USB=1\n'
     return settings
+
+
+def install_wheel(root, wheel, put):
+    """Keep native libraries at their wheel-relative paths for the dynamic linker."""
+    with ZipFile(io.BytesIO(wheel)) as archive:
+        for item in archive.infolist():
+            if not item.is_dir():
+                put(root, 'usr/local/lib/python3.13/dist-packages/'+item.filename, archive.read(item))
 
 
 def install_mount(root, uuid, put):
