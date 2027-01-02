@@ -17,7 +17,7 @@ import urllib.parse
 import urllib.request
 
 from zmala_system.host_layout import ROLES
-from . import application_host, package_lock, project, root_build, television
+from . import application_host, astrid, package_lock, project, root_build, television
 
 MAX_FILE = 32*1024**2
 MAX_TOTAL = 256*1024**2
@@ -62,6 +62,8 @@ def read_tar(path, prefix=None):
             if member.isdir():
                 continue
             limit = television.WHEEL_SIZE if name == 'tv-runtime/'+television.WHEEL else MAX_FILE
+            if name in astrid.WHEELS:
+                limit = astrid.WHEELS[name][1]
             if not member.isfile() or not 0 <= member.size <= limit:
                 raise ValueError('Application inputs must contain bounded regular files only')
             if prefix:
@@ -259,6 +261,7 @@ def emit(role, output, lock_file, packages, recording_uuid=None):
                 raise ValueError('Conflicting retained TURN input')
             records[name] = contents
     television.retain(records, recording_uuid)
+    astrid.retain(records)
     cache = output/'npm-archives'
     cache.mkdir()
     retained = []

@@ -821,6 +821,13 @@ The kiosk requests 1080p50 with its existing display fallback. Server-only image
 need no DVB hardware or decoder. Their smoke test checks UK and French logos
 through the same catalogue used by device sync.
 
+When the terminal package includes Astrid, intake also pins the ARM64
+SciPy 1.15.3 and websockets 15.0.1 wheels. Offline provisioning rechecks
+their lengths and SHA-256 hashes and tests the conversation and audio
+modules as the terminal user without opening any devices. The terminal
+uses the server's OpenAI configuration after enrolment. The SD image
+contains no API key or private portrait frames.
+
 Choose `server` or `terminal` to use a single component. Intake checks the
 archive digest and embedded component identity against the lock. It retains the
 public npm archives named in the v3 lock and checks their SHA-512 integrity

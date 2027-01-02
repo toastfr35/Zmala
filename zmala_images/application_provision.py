@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from zmala_system import host_layout, host_storage
-from . import application_inputs, application_host, television
+from . import application_inputs, application_host, astrid, television
 
 TERMINAL = 'opt/zmalacall/releases/image'
 SERVER = 'opt/zmalacall-server/releases/image'
@@ -191,6 +191,7 @@ def provision(root, records, role):
         for filename, original in HOST_FILES.items():
             put(root, 'usr/local/lib/zmalacall-terminal-host/'+filename, records[original][0])
         install_usb_power(root, records)
+        astrid.install(root, records, put)
         for component in ('terminal', 'display', 'pairing', 'cec', 'compositor'):
             unit = 'zmalacall-'+component+'.service'
             body = records['build_tools/linux/'+unit][0].replace(b'@USER@', b'zmalaterminal')
